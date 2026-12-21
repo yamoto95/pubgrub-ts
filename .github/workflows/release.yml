@@ -64,8 +64,6 @@ jobs:
           # natively and reads this setting from pnpm_config_* environment
           # variables only; the npm_config_* spelling has no effect.
           pnpm_config_provenance: "true"
-          # Auth for the publish. Use a granular npm automation token stored as
-          # the NPM_TOKEN repository secret. To switch to OIDC Trusted Publishing
-          # (no long-lived token), configure a trusted publisher on npm and remove
-          # this line — see RELEASING.md.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # No npm token: each package trusts this repository's release.yml as
+          # an OIDC Trusted Publisher, and the id-token permission above lets
+          # the publish authenticate with a short-lived token. See RELEASING.md.

@@ -1,7 +1,14 @@
 # Contributing
 
-Thanks for your interest! This is a small, focused codebase and contributions are
-welcome — bug reports, failing test cases, docs, and features alike.
+Thanks for your interest! This is a small, focused codebase.
+
+## Issues and pull requests
+
+Pull requests from outside the repository are turned off: only collaborators
+can open one. To report a bug, share a failing case, or propose a change, open
+an issue. To report a security problem, see [SECURITY.md](./SECURITY.md).
+
+The rest of this page is for working on the code locally and for collaborators.
 
 ## Prerequisites
 
@@ -31,7 +38,7 @@ suite imports each package's TypeScript source directly).
 | `pnpm format` | Auto-fix formatting with Biome |
 | `pnpm build` | Build all packages with tsup (ESM + CJS + types for `pubgrub-ts` and `pubgrub-ts-semver`; ESM + types for `pubgrub-ts-workspace`) |
 
-Before opening a PR, please make sure `pnpm lint`, `pnpm typecheck`, `pnpm test`,
+Before opening a PR (collaborators), make sure `pnpm lint`, `pnpm typecheck`, `pnpm test`,
 and `pnpm build` all pass. CI runs the tests and build on Node 22 and 24 (Linux,
 plus Windows and macOS on 22). Because pnpm does not run on Node 20, CI checks
 Node 20 separately: it installs and builds on Node 22, then runs the test suite

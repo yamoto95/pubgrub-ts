@@ -153,6 +153,7 @@ PubGrub はバージョン範囲に対する CDCL（矛盾駆動の節学習）�
 
 ## コントリビュート
 
+プルリクエストは共同作業者だけが作れます。バグの報告や変更の提案は issue でお願いします。
 セットアップ・コマンド・changeset の流れは [CONTRIBUTING.md](./CONTRIBUTING.md)、
 メンテナ向けリリース手順は [RELEASING.md](./RELEASING.md) にあります。
 

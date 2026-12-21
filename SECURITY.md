@@ -147,17 +147,22 @@ worm, the *tj-actions/changed-files* tag hijack, and maintainer-token phishing):
 - **Least-privilege `GITHUB_TOKEN`.** Workflows default to `contents: read`;
   jobs escalate only the exact scopes they need (the release job alone gets
   `id-token`/`contents`/`pull-requests` write).
+- **No pull requests from outside.** Only collaborators can open a pull
+  request, and workflows from forks need approval before they run.
 - **No secrets for untrusted code.** CI runs on `pull_request`, so fork PRs get
   a read-only token and no secrets — a malicious PR cannot exfiltrate anything.
+- **Only listed actions run.** The repository allows GitHub's own actions plus
+  the three third-party actions the workflows use, and requires every action
+  to be pinned to a full commit SHA.
 - **Egress auditing** via `step-security/harden-runner` on every job surfaces
   unexpected outbound connections (the signature of data exfiltration). It runs
   in `audit` mode today and can be tightened to `block` with an allowlist.
 - **npm provenance.** Releases from the release workflow are published with
   provenance, producing a signed, verifiable link from each tarball back to this
   repo, commit, and workflow run. 0.1.0 is published by hand and carries no
-  provenance; later releases from the release workflow do. The release path
-  supports OIDC Trusted Publishing (no long-lived token) — see
-  [RELEASING.md](./RELEASING.md).
+  provenance; later releases from the release workflow do. The workflow
+  authenticates to npm through OIDC Trusted Publishing, so no long-lived npm
+  token is stored anywhere — see [RELEASING.md](./RELEASING.md).
 - **No third-party CI services holding secrets.** Coverage and analysis stay on
   GitHub-native tooling (CodeQL); we deliberately avoid external uploaders that
   would require additional tokens.

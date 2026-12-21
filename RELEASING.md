@@ -18,47 +18,50 @@ maintainers and covers the **one-time setup** plus the **routine flow**.
 
 ### On GitHub (repository settings)
 
-- **Settings → Code security:** enable *Dependabot* and *Private vulnerability
-  reporting* (makes the SECURITY.md link work). Leave CodeQL's **default setup
-  off**: the repository ships its own advanced workflow
-  (`.github/workflows/codeql.yml`), and GitHub rejects that workflow's results
-  while default setup is on.
-- **Branch protection** on the default branch, enabled **after the first push**
+- **General:** under *Pull requests*, allow pull requests from
+  **collaborators only**. Outside contributors report bugs and propose changes
+  in issues (see CONTRIBUTING.md). Turn off the wiki.
+- **Settings → Code security:** enable *Dependabot alerts*, *Secret scanning*
+  with *Push protection*, and *Private vulnerability reporting* (makes the
+  SECURITY.md link work). Leave CodeQL's **default setup off**: the repository
+  ships its own advanced workflow (`.github/workflows/codeql.yml`), and GitHub
+  rejects that workflow's results while default setup is on.
+- **Actions → General:**
+  - *Actions permissions:* allow only actions created by GitHub plus these,
+    which the workflows use: `pnpm/action-setup@*`, `changesets/action@*`,
+    `step-security/harden-runner@*`. Require actions to be pinned to a full
+    commit SHA.
+  - *Fork pull request workflows:* require approval for all external
+    contributors.
+  - *Workflow permissions:* leave it at *read-only*; the workflows request the
+    extra scopes they need per job. Enable *Allow GitHub Actions to create and
+    approve pull requests* so the release job can open the "Version Packages"
+    PR. GitHub has one setting for both; no review approval is required on
+    `main` (below), so the approve half grants nothing in practice.
+- **Branch ruleset** on the default branch, enabled **after the first push**
   (see [First publish](#first-publish-010-by-hand-before-the-first-push)): the
-  branch has to exist, and the first push is a direct push. Require the CI checks
-  to pass, and require PR review. The release flow opens a PR, so don't allow
-  direct pushes.
+  branch has to exist, and the first push is a direct push. Require a pull
+  request (zero approvals: a sole maintainer cannot approve their own PR) and
+  the CI checks to pass; block force pushes and deletion.
   Note that this interacts with the release PR — see
   [The "Version Packages" PR and required checks](#the-version-packages-pr-and-required-checks).
-- **Actions → General → Workflow permissions:** leave it at *read-only* — the
-  workflows request the extra scopes they need per-job. Also enable
-  *Allow GitHub Actions to create and approve pull requests* so the release job
-  can open the "Version Packages" PR.
 
 ### On npm (publishing auth)
 
-Pick **one** of the two. Trusted Publishing is the more secure default (no
-long-lived secret); a granular token is the simplest to start with.
-
-**Option A — OIDC Trusted Publishing (recommended, no token):**
+The workflow publishes through **OIDC Trusted Publishing**: no long-lived npm
+token is stored anywhere.
 
 1. Publish each package once by hand (see [First publish](#first-publish-010-by-hand-before-the-first-push))
    so the names exist and you own them.
 2. On npmjs.com, open each package → *Settings → Trusted Publishers* and add a
    GitHub Actions publisher: this repo, workflow `release.yml`.
-3. In `release.yml`, **remove** the `NODE_AUTH_TOKEN` line. The `id-token: write`
-   permission is already present; npm/pnpm exchange the OIDC token automatically.
 
-**Option B — granular automation token:**
+The release job's `id-token: write` permission lets npm/pnpm exchange the OIDC
+token automatically. To use a granular automation token instead, store it as
+the repository secret `NPM_TOKEN` and add
+`NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}` to the publish step's `env`.
 
-1. On npmjs.com → *Access Tokens* → create a **Granular Access Token** scoped to
-   only these three packages, with *Read and write*, and the shortest practical
-   expiry. Prefer a token that bypasses 2FA for automation rather than disabling
-   2FA on the account.
-2. Add it as the repository secret **`NPM_TOKEN`** (*Settings → Secrets and
-   variables → Actions*). The workflow already wires it to `NODE_AUTH_TOKEN`.
-
-Either way, releases from the workflow are published with provenance (a signed
+Releases from the workflow are published with provenance (a signed
 link from the tarball to this repo + commit + run). The workflow turns it on with
 the `pnpm_config_provenance: "true"` environment variable — pnpm 11 reads this
 setting only from `pnpm_config_*` variables, not `npm_config_*` — and it needs
@@ -88,7 +91,7 @@ Release for each. Each package's `prepack` script runs its build, so a stale
 
 The workflow opens the "Version Packages" PR with the default `GITHUB_TOKEN`.
 GitHub does not start workflows for events caused by that token, so CI does not
-run on the PR, and if CI checks are required by branch protection, the PR waits
+run on the PR, and if CI checks are required by the branch ruleset, the PR waits
 for them forever. Two ways around it:
 
 - **Close and reopen the PR** yourself. The reopen is your event, so CI runs.
@@ -105,8 +108,8 @@ for them forever. Two ways around it:
 The order matters: when no changesets are pending, the release workflow runs
 `changeset publish` on every push to the default branch, including the very
 first one. If you push before publishing by hand, CI attempts the publish
-itself — it fails if `NPM_TOKEN` is not set, and publishes 0.1.0 from CI if it
-is.
+itself — it fails, because a package must exist on npm before a trusted
+publisher can be added to it.
 
 1. Check that the three names are free. Each of these should fail with `E404`:
    ```bash
@@ -130,7 +133,18 @@ is.
    ```
    If the account has two-factor authentication on (it should), the publish
    asks for the one-time code from your authenticator app; enter it when
-   prompted.
+   prompted. Run this in a real terminal: without one, pnpm cannot ask and
+   fails with `ERR_PNPM_OTP_NON_INTERACTIVE`. `changeset publish` publishes the
+   packages in parallel, so only one of them may get to ask; if the others fail,
+   publish them one at a time with `pnpm publish` in each package directory
+   (`packages/semver` before `packages/workspace`), then create their tags by
+   hand (`git tag pubgrub-ts-semver@0.1.0`, …).
+
+   npm may **stage** a new package's first version instead of publishing it:
+   the registry then shows a placeholder `0.0.0-stage`, and the real version
+   goes live only after you approve it on npmjs.com (the package's *Staged
+   Packages* tab, with 2FA). Approve all three, and check each with
+   `npm view <name> versions`.
    This publishes the three packages at 0.1.0 (rewriting `workspace:^` to
    `^0.1.0`) and creates local tags `pubgrub-ts@0.1.0`,
    `pubgrub-ts-semver@0.1.0` and `pubgrub-ts-workspace@0.1.0`.
@@ -142,7 +156,7 @@ is.
    ```
    The release workflow runs on this push, finds every version already on npm,
    and publishes nothing.
-6. Now enable branch protection on `main` (see
+6. Now add the branch ruleset on `main` (see
    [On GitHub](#on-github-repository-settings)).
 
 0.1.0 is published by hand and carries no provenance (npm can only attest a

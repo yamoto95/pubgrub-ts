@@ -238,7 +238,8 @@ auditing, npm provenance, and no third-party CI services holding secrets).
 
 ## Contributing
 
-Setup, commands, and the changeset workflow are in [CONTRIBUTING.md](./CONTRIBUTING.md).
+Pull requests are open to collaborators only; to report a bug or propose a
+change, open an issue. Setup, commands, and the changeset workflow are in [CONTRIBUTING.md](./CONTRIBUTING.md).
 Maintainer release steps are in [RELEASING.md](./RELEASING.md).
 
 ## Credits
