@@ -20,17 +20,17 @@
     "node": ">=22.13"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.3",
-    "@biomejs/biome": "^2.4.16",
-    "@changesets/cli": "^2.31.0",
-    "@types/node": "^25.9.3",
-    "@types/semver": "^7.7.1",
-    "@vitest/coverage-v8": "^4.1.8",
-    "fast-check": "^4.8.0",
-    "publint": "^0.3.21",
-    "semver": "^7.8.4",
-    "tsup": "^8.5.1",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.8"
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@biomejs/biome": "^2.6.11",
+    "@changesets/cli": "^3.2.0",
+    "@types/node": "^26.6.12",
+    "@types/semver": "^7.8.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "fast-check": "^4.11.0",
+    "publint": "^0.3.25",
+    "semver": "^7.8.6",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
