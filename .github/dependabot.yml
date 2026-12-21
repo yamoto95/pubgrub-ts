@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # Keep the SHA-pinned GitHub Actions current. Dependabot bumps both the pinned
+  # commit SHA and the trailing version comment, so pinning never goes stale.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  # Dev dependencies (this project ships no runtime deps). A cooldown delays
+  # adopting brand-new releases, blunting the "publish malware, get pulled in
+  # minutes later" supply-chain pattern.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    groups:
+      dev-dependencies:
+        dependency-type: development
+    open-pull-requests-limit: 5

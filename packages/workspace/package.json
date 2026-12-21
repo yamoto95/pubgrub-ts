@@ -1,0 +1,59 @@
+{
+  "name": "pubgrub-ts-workspace",
+  "version": "0.1.0",
+  "description": "Monorepo version-consistency CLI powered by pubgrub-ts",
+  "keywords": [
+    "pubgrub",
+    "monorepo",
+    "workspace",
+    "dependency-resolution",
+    "cli",
+    "pnpm",
+    "npm",
+    "yarn"
+  ],
+  "license": "MIT",
+  "author": "yamoto95",
+  "homepage": "https://github.com/yamoto95/pubgrub-ts/tree/main/packages/workspace#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yamoto95/pubgrub-ts.git",
+    "directory": "packages/workspace"
+  },
+  "bugs": {
+    "url": "https://github.com/yamoto95/pubgrub-ts/issues"
+  },
+  "type": "module",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "pubgrub-ts-workspace": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/cli.ts --format esm --dts --sourcemap --clean",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "pubgrub-ts": "workspace:^",
+    "pubgrub-ts-semver": "workspace:^"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

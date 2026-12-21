@@ -1,0 +1,58 @@
+{
+  "name": "pubgrub-ts",
+  "version": "0.1.0",
+  "description": "PubGrub version solving algorithm — generic, zero-dependency core",
+  "keywords": [
+    "pubgrub",
+    "version-solving",
+    "dependency-resolution",
+    "constraint-solver",
+    "sat",
+    "semver",
+    "package-manager",
+    "monorepo"
+  ],
+  "license": "MIT",
+  "author": "yamoto95",
+  "homepage": "https://github.com/yamoto95/pubgrub-ts/tree/main/packages/core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yamoto95/pubgrub-ts.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/yamoto95/pubgrub-ts/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --clean",
+    "prepack": "pnpm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false
+}

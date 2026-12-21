@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+refs/
+idea/
+.claude/
+.superpowers/
+dependency-map.html
